@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品牌故事文化墙设计智能体 · 提示词生成器（品牌感 · 时间轴 · 高级）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #4a4a52;
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .agent-card {
+            max-width: 1600px;
+            width: 100%;
+            background: #f9f5f0;
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 40px 70px -20px #2f3540, 0 0 0 1px rgba(170, 150, 130, 0.5) inset;
+            overflow: hidden;
+        }
+
+        /* 头部 — 品牌故事文化墙设计智能体 */
+        .agent-header {
+            background: #4a3b2c;  /* 深咖色，品牌复古感 */
+            padding: 32px 50px 24px 50px;
+            border-bottom: 6px solid #d4b68a;  /* 香槟金点缀 */
+        }
+
+        .agent-title {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .agent-title h1 {
+            font-size: 38px;
+            font-weight: 500;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .agent-tag {
+            background: #d4b68a;
+            color: #3a2e24;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 10px 30px;
+            border-radius: 60px;
+            letter-spacing: 2px;
+        }
+
+        .agent-sub {
+            font-size: 20px;
+            color: #e0d6cc;
+            font-weight: 300;
+            margin-top: 12px;
+            border-left: 4px solid #d4b68a;
+            padding-left: 24px;
+        }
+
+        /* 双栏主体 */
+        .workspace {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* 左侧输入区 — 空间信息 */
+        .input-panel {
+            flex: 1.2;
+            min-width: 450px;
+            background: #ffffff;
+            padding: 48px 42px;
+            border-right: 1px solid #ddd6cd;
+        }
+
+        .input-panel h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #4a3b2c;
+            margin-bottom: 16px;
+            border-bottom: 3px solid #d4b68a;
+            padding-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 32px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 20px;
+            font-weight: 600;
+            color: #5a4a38;
+            margin-bottom: 12px;
+            letter-spacing: 0.8px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 18px;
+            background: #fafafa;
+            border: 2px solid #ddd6cd;
+            border-radius: 20px;
+            transition: 0.2s;
+            color: #333333;
+            font-weight: 400;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #b99a7a;
+            outline: none;
+            box-shadow: 0 0 0 5px rgba(185, 154, 122, 0.2);
+        }
+
+        .input-group textarea {
+            min-height: 240px;
+            line-height: 1.7;
+        }
+
+        .helper-note {
+            background: #f3efe9;
+            border-radius: 18px;
+            padding: 22px 26px;
+            margin: 40px 0 28px;
+            font-size: 17px;
+            color: #4a3b2c;
+            border-left: 10px solid #b99a7a;
+        }
+
+        .helper-note p {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .generate-btn {
+            background: #4a3b2c;
+            border: none;
+            width: 100%;
+            padding: 26px 18px;
+            font-size: 32px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 6px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border-bottom: 5px solid #d4b68a;
+            margin-top: 30px;
+        }
+
+        .generate-btn:hover {
+            background: #362b20;
+            transform: translateY(-3px);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 右侧输出区 — 10组品牌故事文化墙话题词 */
+        .output-panel {
+            flex: 2;
+            background: #f3efe9;
+            padding: 48px 42px;
+            max-height: 950px;
+            overflow-y: auto;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .output-header h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #4a3b2c;
+        }
+
+        .count-badge {
+            background: #d4b68a;
+            color: #4a3b2c;
+            font-size: 22px;
+            font-weight: 700;
+            padding: 8px 30px;
+            border-radius: 40px;
+        }
+
+        .prompt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .prompt-card {
+            background: #ffffffec;
+            backdrop-filter: blur(2px);
+            border: 1px solid #ddd6cd;
+            border-radius: 28px;
+            padding: 26px 30px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+            transition: 0.2s;
+            font-size: 18px;
+            line-height: 1.7;
+            color: #333333;
+            letter-spacing: 0.3px;
+            position: relative;
+        }
+
+        .prompt-card:hover {
+            background: #ffffff;
+            border-color: #b99a7a;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .prompt-index {
+            display: inline-block;
+            background: #4a3b2c;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 18px;
+            padding: 5px 18px;
+            border-radius: 40px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .prompt-text {
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            background: #d4b68a;
+            color: #4a3b2c;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #b99a7a;
+            margin-top: 5px;
+        }
+
+        .copy-btn:hover {
+            background: #b99a7a;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .footer-note {
+            margin-top: 35px;
+            font-size: 18px;
+            color: #9a8b7a;
+            text-align: right;
+            border-top: 2px dashed #d4b68a;
+            padding-top: 22px;
+        }
+
+        /* 占位提示 */
+        .placeholder-prompt {
+            color: #b3a392;
+            font-style: italic;
+            background: #ece4db;
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            font-size: 22px;
+            border: 2px dashed #b99a7a;
+        }
+    </style>
+</head>
+<body>
+    <div class="agent-card">
+        <!-- 头部：品牌故事文化墙设计智能体 -->
+        <div class="agent-header">
+            <div class="agent-title">
+                <h1>品牌故事文化墙设计智能体</h1>
+                <span class="agent-tag">历程 · 理念 · 产品故事 · 品牌感</span>
+            </div>
+            <div class="agent-sub">专注于企业总部/展厅/零售店/博物馆 · 时间轴布局 · 亚克力/木质/灯箱</div>
+        </div>
+
+        <!-- 左右工作区 -->
+        <div class="workspace">
+            <!-- 左侧输入：空间信息 -->
+            <div class="input-panel">
+                <h2>🏛️ 输入空间信息</h2>
+                
+                <div class="input-group">
+                    <label>空间类型</label>
+                    <input type="text" id="spaceType" placeholder="例：企业总部 / 品牌展厅 / 博物馆" value="品牌体验中心">
+                </div>
+
+                <div class="input-group">
+                    <label>文化墙主题</label>
+                    <input type="text" id="theme" placeholder="例：匠心传承 · 品牌之路" value="匠心传承 · 品牌之路">
+                </div>
+
+                <div class="input-group">
+                    <label>📋 品牌故事内容 (创立理念、发展历程、核心价值、标志性事件、产品故事、创始人寄语、品牌文化等)</label>
+                    <textarea id="content" rows="12">品牌名称：森屿 · 自然生活
+创立理念：源于自然 · 归于本真 · 让生活回归质朴
+核心价值：天然 · 可持续 · 匠心 · 温暖
+发展历程：2010年品牌萌芽 · 2013年首款产品上市 · 2016年获得有机认证 · 2019年首家旗舰店开业 · 2022年国际设计大奖 · 2024年品牌全面升级
+标志性事件：第一款手工皂诞生 · 自然生活馆开幕 · 与环保组织合作 · 森林保护计划启动
+产品故事：经典手工皂系列 · 植物精油系列 · 天然护肤系列 · 家居香氛系列
+创始人寄语：“从一片森林开始，传递自然的温度”
+品牌文化：东方美学 · 自然哲学 · 慢生活 · 永续理念</textarea>
+                </div>
+
+                <div class="helper-note">
+                    <p>✔ 输出10组独立品牌故事文化墙AI话题词，每组以“文化墙正面完全展示。”结尾</p>
+                    <p>✔ 正面垂直视角 · 方正平面墙体 · 真实商业空间 · 时间轴/图文结合/产品故事 · 品牌高级感</p>
+                    <p>✔ 强调品牌理念 · 发展脉络 · 产品故事 · 每组带复制按钮</p>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">生 成 10 组 话 题 词</button>
+            </div>
+
+            <!-- 右侧输出区：10组品牌故事文化墙提示词 -->
+            <div class="output-panel" id="outputPanel">
+                <div class="output-header">
+                    <h2>即梦AI · 品牌故事文化墙话题词</h2>
+                    <span class="count-badge" id="countDisplay">0 / 10</span>
+                </div>
+                <div class="prompt-list" id="promptList">
+                    <!-- 初始占位 -->
+                    <div class="placeholder-prompt">
+                        输入空间信息并点击生成，将出现10组专业品牌故事文化墙提示词<br>
+                        <span style="font-size: 16px; opacity: 0.7;">(正面完全展示 · 时间轴布局 · 品牌调性)</span>
+                    </div>
+                </div>
+                <div class="footer-note">
+                    ⚡ 每组均为完整一句或多句连续描述 · 点击复制按钮即可粘贴到即梦AI
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 获取DOM元素
+            const spaceTypeInput = document.getElementById('spaceType');
+            const themeInput = document.getElementById('theme');
+            const contentInput = document.getElementById('content');
+            const generateBtn = document.getElementById('generateBtn');
+            const promptListDiv = document.getElementById('promptList');
+            const countDisplay = document.getElementById('countDisplay');
+
+            // 清空并显示加载状态
+            function setLoading() {
+                promptListDiv.innerHTML = `<div class="placeholder-prompt">⏳ 正在生成10组品牌故事文化墙话题词，请稍候...</div>`;
+                countDisplay.innerText = '0 / 10';
+            }
+
+            // 复制功能
+            function setupCopyButtons() {
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const promptText = this.getAttribute('data-prompt');
+                        navigator.clipboard.writeText(promptText).then(() => {
+                            // 显示复制成功状态
+                            const originalText = this.innerHTML;
+                            this.innerHTML = '✓ 已复制';
+                            this.classList.add('copied');
+                            
+                            setTimeout(() => {
+                                this.innerHTML = originalText;
+                                this.classList.remove('copied');
+                            }, 2000);
+                        }).catch(err => {
+                            alert('复制失败，请手动复制');
+                        });
+                    });
+                });
+            }
+
+            // 核心生成函数：根据输入产生10组品牌故事文化墙提示词
+            function generatePrompts(spaceType, theme, content) {
+                // 将内文按行拆分，提取关键段落
+                const lines = content.split('\n').filter(line => line.trim() !== '');
+                
+                // 提取各个板块
+                const brandName = lines.find(l => l.includes('品牌名称')) || '品牌名称：森屿 · 自然生活';
+                const concept = lines.find(l => l.includes('创立理念') || l.includes('理念')) || '创立理念：源于自然 · 归于本真';
+                const value = lines.find(l => l.includes('核心价值')) || '核心价值：天然 · 可持续 · 匠心 · 温暖';
+                const history = lines.find(l => l.includes('发展历程') || l.includes('历程')) || '发展历程：2010品牌萌芽 · 2016有机认证 · 2022国际大奖';
+                const events = lines.find(l => l.includes('标志性事件') || l.includes('事件')) || '标志性事件：第一款手工皂诞生 · 自然生活馆开幕';
+                const product = lines.find(l => l.includes('产品故事') || l.includes('产品')) || '产品故事：手工皂系列 · 植物精油系列 · 护肤系列';
+                const quote = lines.find(l => l.includes('创始人寄语') || l.includes('寄语')) || '创始人寄语：“从一片森林开始，传递自然的温度”';
+                const culture = lines.find(l => l.includes('品牌文化') || l.includes('文化')) || '品牌文化：东方美学 · 自然哲学 · 慢生活';
+
+                // 10种不同的材质组合 (品牌故事高级感)
+                const materialSet = [
+                    '浅色木饰面搭配拉丝金色立体字，嵌入式灯带洗墙，局部亚克力灯箱展示产品故事',
+                    '深灰色艺术涂料，铜色金属腐蚀字，可调节轨道射灯，木质画框嵌入历史照片',
+                    '白色烤漆板，透明亚克力背光字，产品展示灯箱，天花筒灯均匀照明',
+                    '深蓝色艺术涂料，玫瑰金不锈钢立体字，时间轴采用铜条镶嵌，重点射灯',
+                    '浅橡木饰面，黑色金属立体字，软木板背景搭配品牌故事照片，嵌入式射灯',
+                    '水泥灰微水泥，白色亚克力立体字，产品陈列壁龛，线型灯带勾边',
+                    '大理石纹薄板，拉丝青铜金属字，历史影像灯箱，可调角度射灯',
+                    '暖灰色艺术涂料，实木边框，品牌标识金属立体字，防眩光射灯',
+                    '深色胡桃木饰面，磨砂亚克力灯箱组合，时间轴金属线条，嵌入式灯带',
+                    '浅米色艺术涂料，金色不锈钢字，产品故事画框陈列，轨道射灯洗墙'
+                ];
+
+                const timelineSet = [
+                    '采用横向直线时间轴贯穿墙面，从左至右依次排列发展节点，每个节点配年份与产品照片',
+                    '采用纵向时间轴自上而下排列，左侧年份右侧事件描述与产品图像，视觉清晰有序',
+                    '采用波浪形时间轴串联各个节点，增加视觉动感，节点处设置灯箱突出产品故事',
+                    '采用阶梯式时间轴，每五年为一个台阶，节点照片与文字错落有致，品牌Logo居中',
+                    '采用中心放射式时间轴，创立年份居中，向外辐射发展节点与产品故事',
+                    '采用双线并行时间轴，上方品牌发展下方产品迭代，中间以时间节点连接',
+                    '采用折线时间轴，转折点对应重大里程碑，节点放大处理配产品图像',
+                    '采用圆弧形时间轴但墙面方正，节点沿弧线排列，产品照片向外辐射',
+                    '采用模块化时间轴，每三个节点组成一个板块，板块间留白，配品牌文化',
+                    '采用飘带式时间轴，曲线贯穿墙面，节点镶嵌在飘带上，产品故事环绕'
+                ];
+
+                const spaceSet = [
+                    '品牌体验中心入口大厅',
+                    '企业总部文化长廊',
+                    '产品展厅核心墙面',
+                    '博物馆品牌故事区',
+                    '旗舰店品牌形象墙',
+                    '会议室品牌展示墙',
+                    '接待大厅主视觉',
+                    '品牌历史展区',
+                    '企业文化馆中心墙',
+                    '新品发布区背景墙'
+                ];
+
+                const prompts = [];
+
+                for (let i = 0; i < 10; i++) {
+                    const space = spaceSet[i % spaceSet.length];
+                    const material = materialSet[i % materialSet.length];
+                    const timeline = timelineSet[i % timelineSet.length];
+
+                    let prompt = '';
+                    
+                    // 三种句式变化
+                    if (i % 3 === 0) {
+                        prompt = `在${spaceType}的${space}中，一面方正垂直的品牌故事文化墙采用${material}，以正面视角完整呈现。墙面${timeline}，展示品牌发展历程：${history}。左上角设置品牌Logo与创立理念“${concept.replace('创立理念：','')}”以金属立体字突出，右侧区域展示核心价值：${value}。中部通过图文板块呈现标志性事件：${events}，下方展示产品故事：${product}。右侧设置创始人寄语“${quote.replace('创始人寄语：','')}”以亚克力字呈现，底部展示品牌文化：${culture}。所有文字均为清晰中文简体，标题层级分明，照片与文字留白舒适，嵌入式灯带与射灯营造高级品牌感照明，材质精致可落地，整体体现品牌历史厚度与专业形象。文化墙正面完全展示。`;
+                    } else if (i % 3 === 1) {
+                        prompt = `位于${spaceType}${space}的一面完整垂直文化墙，选用${material}，采用正视角无透视构图。墙面作为品牌故事展示专区，${timeline}，陈列品牌发展脉络：${history}。墙面左侧设置品牌标识与创立理念“${concept.replace('创立理念：','')}”以金属立体字呈现，右侧核心价值：${value}以图文展示。中部标志性事件区域呈现${events}，下方产品故事板块展示${product}。墙面右侧设置创始人寄语框“${quote.replace('创始人寄语：','')}”和品牌文化板块${culture}。照片与文字比例协调，射灯与灯带结合照明，材质体现品牌高级感，整体设计专业有序、品牌故事清晰可读。文化墙正面完全展示。`;
+                    } else {
+                        prompt = `在${spaceType}的${space}中，一面方正平整的品牌故事文化墙以${material}构成，正面垂直视角构图。墙面${timeline}，展示品牌发展历程：${history}。墙面左上角突出品牌Logo与创立理念“${concept.replace('创立理念：','')}”，右侧上半部分展示核心价值：${value}，中部标志性事件：${events}以图文呈现，下方产品故事板块：${product}。右侧设置创始人寄语框“${quote.replace('创始人寄语：','')}”和品牌文化：${culture}。所有中文清晰易读，标题、副标题、正文字号比例严谨，照片与文字区域留白舒适，材质选用木饰面、金属字与灯箱，嵌入式灯带与射灯营造品牌专属光线。文化墙正面完全展示。`;
+                    }
+
+                    // 确保结尾
+                    if (!prompt.endsWith('文化墙正面完全展示。')) {
+                        prompt = prompt.trim() + '文化墙正面完全展示。';
+                    }
+                    
+                    prompts.push(prompt);
+                }
+                return prompts;
+            }
+
+            // 渲染提示词列表（带复制按钮）
+            function renderPrompts(prompts) {
+                if (!prompts || prompts.length === 0) {
+                    promptListDiv.innerHTML = `<div class="placeholder-prompt">无法生成，请检查输入内容</div>`;
+                    countDisplay.innerText = '0 / 10';
+                    return;
+                }
+
+                let html = '';
+                prompts.forEach((prompt, idx) => {
+                    // 转义双引号
+                    const escapedPrompt = prompt.replace(/"/g, '&quot;');
+                    html += `
+                        <div class="prompt-card">
+                            <div class="prompt-index">第 ${idx+1} 组 · 正面品牌墙</div>
+                            <div class="prompt-text">${prompt}</div>
+                            <button class="copy-btn" data-prompt="${escapedPrompt}">📋 复制提示词</button>
+                        </div>
+                    `;
+                });
+                promptListDiv.innerHTML = html;
+                countDisplay.innerText = `${prompts.length} / 10`;
+                
+                // 设置复制按钮事件
+                setupCopyButtons();
+            }
+
+            // 生成并显示
+            function handleGenerate() {
+                const spaceType = spaceTypeInput.value.trim() || '品牌体验中心';
+                const theme = themeInput.value.trim() || '匠心传承 · 品牌之路';
+                let content = contentInput.value.trim();
+                if (content === '') {
+                    content = `品牌名称：森屿 · 自然生活
+创立理念：源于自然 · 归于本真 · 让生活回归质朴
+核心价值：天然 · 可持续 · 匠心 · 温暖
+发展历程：2010年品牌萌芽 · 2013年首款产品上市 · 2016年获得有机认证 · 2019年首家旗舰店开业 · 2022年国际设计大奖 · 2024年品牌全面升级
+标志性事件：第一款手工皂诞生 · 自然生活馆开幕 · 与环保组织合作 · 森林保护计划启动
+产品故事：经典手工皂系列 · 植物精油系列 · 天然护肤系列 · 家居香氛系列
+创始人寄语：“从一片森林开始，传递自然的温度”
+品牌文化：东方美学 · 自然哲学 · 慢生活 · 永续理念`;
+                }
+
+                setLoading();
+
+                setTimeout(() => {
+                    try {
+                        const prompts = generatePrompts(spaceType, theme, content);
+                        renderPrompts(prompts);
+                    } catch (e) {
+                        promptListDiv.innerHTML = `<div class="placeholder-prompt">生成出错，请稍后重试</div>`;
+                        countDisplay.innerText = '0 / 10';
+                        console.error(e);
+                    }
+                }, 120);
+            }
+
+            // 绑定点击事件
+            generateBtn.addEventListener('click', handleGenerate);
+
+            // 页面加载后自动生成一组示例
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    handleGenerate();
+                }, 100);
+            });
+        })();
+    </script>
+</body>
+</html>
